@@ -40,3 +40,14 @@ def test_valkey_is_on_by_default_since_v18():
     assert valkey_enabled(info("18.1.1"))
     assert not valkey_enabled(info("18.1.1", ENABLE_RSPAMD="0"))
     assert not valkey_enabled(info("17.0.0"))
+
+
+def test_no_aliases_or_master_users_left_is_not_an_error(docker):
+    from app.services import dovecot_master
+    from app.services.dms_setup import DMSSetupService
+
+    docker.add("mail-server")
+    docker.programs["setup alias list"] = (1, "", "ERROR listalias: 'postfix-virtual.cf' is empty, nothing to list")
+    docker.programs["setup dovecot-master list"] = (1, "", "ERROR: 'dovecot-masters.cf' is empty, nothing to list")
+    assert DMSSetupService().list_aliases() == []
+    assert dovecot_master.list_master_users() == []
