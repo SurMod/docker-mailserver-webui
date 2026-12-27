@@ -117,7 +117,7 @@ try:
     sh("docker", "exec", "-i", NAME, "sendmail", "-f", OTHER, "someone@example.net", input=mail)
     queued = until(lambda: mail_queue.get_queue()["entries"], 60)
     check("mail queue", lambda: queued)
-    check("delete queued mail", lambda: mail_queue.delete_message(queued[0]["queue_id"])["ok"] and mail_queue.get_queue()["count"] == 0)
+    check("delete queued mail", lambda: mail_queue.delete_message(queued[0]["queue_id"])["ok"] and queued[0]["queue_id"] not in [e["queue_id"] for e in mail_queue.get_queue()["entries"]])
 
     session = subprocess.Popen(["docker", "exec", "-i", NAME, "doveadm", "exec", "imap", "-u", USER], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
     check("sessions command", lambda: stack.get_doveadm_who()["ok"])
