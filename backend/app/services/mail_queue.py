@@ -14,6 +14,11 @@ def _exec(args: list[str], timeout: float = 15) -> tuple[bool, str]:
     return result.ok, result.stdout.strip()
 
 
+def _valid_id(queue_id: str) -> bool:
+    """Short (hex) or long queue ID. postsuper takes "ALL" as every message, so that is not an ID."""
+    return bool(re.fullmatch(r"[0-9A-Za-z]+", queue_id)) and queue_id.upper() != "ALL"
+
+
 def get_queue() -> dict:
     ok, out = _exec(["mailq"])
     if not ok:
@@ -29,7 +34,7 @@ def get_queue() -> dict:
             continue
         if line and line[0] not in (" ", "\t"):
             m = re.match(
-                r"^([0-9A-Fa-f]+[*!]?)\s+(\d+)\s+"
+                r"^([0-9A-Za-z]+[*!]?)\s+(\d+)\s+"
                 r"(\w{3}\s+\w{3}\s+\d+\s+\d+:\d+:\d+)\s+(.+)$",
                 line,
             )
@@ -64,7 +69,7 @@ def flush_queue() -> dict:
 
 
 def delete_message(queue_id: str) -> dict:
-    if not re.match(r"^[0-9A-Fa-f]+$", queue_id):
+    if not _valid_id(queue_id):
         return {"ok": False, "message": "invalid queue id"}
     ok, out = _exec(["postsuper", "-d", queue_id])
     return {"ok": ok, "message": out or "deleted"}
@@ -76,14 +81,14 @@ def delete_all() -> dict:
 
 
 def hold_message(queue_id: str) -> dict:
-    if not re.match(r"^[0-9A-Fa-f]+$", queue_id):
+    if not _valid_id(queue_id):
         return {"ok": False, "message": "invalid queue id"}
     ok, out = _exec(["postsuper", "-h", queue_id])
     return {"ok": ok, "message": out or "held"}
 
 
 def release_message(queue_id: str) -> dict:
-    if not re.match(r"^[0-9A-Fa-f]+$", queue_id):
+    if not _valid_id(queue_id):
         return {"ok": False, "message": "invalid queue id"}
     ok, out = _exec(["postsuper", "-H", queue_id])
     return {"ok": ok, "message": out or "released"}

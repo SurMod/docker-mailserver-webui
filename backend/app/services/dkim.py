@@ -99,6 +99,10 @@ class DkimService:
         result = docker_exec(layout.container, args, timeout=30)
         if not result.ok:
             raise DkimError(f"{args[0]} failed: {result.output}")
+        # rspamadm exits with 0 and still prints the DNS record if it could not store the key.
+        unsaved = re.search(r"cannot save privkey.*", f"{result.stdout}\n{result.stderr}")
+        if unsaved:
+            raise DkimError(f"{args[0]} failed: {unsaved.group(0)}")
         return result.stdout.strip() or result.stderr.strip()
 
     @staticmethod

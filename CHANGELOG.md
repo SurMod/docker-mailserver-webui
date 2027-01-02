@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.37
+
+### Fixed
+- The dashboard and the monitoring page always showed an empty mail queue, even with mail waiting. They now read it the same way as the Mail Queue page.
+- The Mail Queue page also recognises the long queue IDs of Postfix.
+- A DKIM key that could not be stored was reported as created. It is now an error.
+
+### Changed
+- The license also names Timo Braun, the author of the project this one started from.
+
 ## 1.0.36
 
 ### Added
