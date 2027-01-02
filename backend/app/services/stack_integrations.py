@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from app.core.config import get_settings
-from app.services import dms, docker_cli
+from app.services import dms, docker_cli, mail_queue
 from app.services.docker_cli import (
     CommandResult,
     ContainerInfo,
@@ -292,29 +292,7 @@ class StackIntegrationService:
 
     def get_mailq(self) -> dict:
         """Return mail queue information from the mail-server container."""
-        ok, out = self._run(["docker", "exec", settings.dms_container_name, "mailq"])
-        if not ok:
-            return {"ok": False, "count": 0, "entries": [], "raw": out}
-        lines = out.strip().splitlines()
-        # "Mail queue is empty" means no queued mail
-        if not lines or (len(lines) == 1 and "empty" in lines[0].lower()):
-            return {"ok": True, "count": 0, "entries": [], "raw": out}
-        # Count queue entries: lines starting with a queue-id (hex chars, no whitespace at start)
-        entries = []
-        count = 0
-        for line in lines:
-            # Queue ID line: starts with alphanumeric (not whitespace, not a separator)
-            if line and line[0] not in (' ', '\t', '-', '\\') and not line.startswith("Mail"):
-                m = re.match(r'^(\S+)\s+(\d+)\s+(\S+\s+\S+\s+\S+\s+\S+\s+\S+)\s+(.+)$', line)
-                if m:
-                    count += 1
-                    entries.append({
-                        "queue_id": m.group(1),
-                        "size": int(m.group(2)),
-                        "date": m.group(3).strip(),
-                        "sender": m.group(4).strip(),
-                    })
-        return {"ok": True, "count": count, "entries": entries, "raw": out}
+        return mail_queue.get_queue()
 
     def get_doveadm_who(self) -> dict:
         """Return active IMAP/POP3 sessions from doveadm who."""

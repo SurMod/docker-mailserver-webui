@@ -201,7 +201,7 @@ Contributions are welcome! Please open an issue or pull request.
 
 ## Credits
 
-Originally inspired by [TimUx/docker-mailserver-webui](https://github.com/TimUx/docker-mailserver-webui). Actively developed and maintained by [SurMod](https://github.com/SurMod).
+Started as a fork of [TimUx/docker-mailserver-webui](https://github.com/TimUx/docker-mailserver-webui) by Timo Braun (MIT). Actively developed and maintained by [SurMod](https://github.com/SurMod).
 
 ## License
 

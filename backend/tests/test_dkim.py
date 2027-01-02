@@ -134,3 +134,13 @@ def test_wizard_shows_the_hint_and_omits_it_for_invalid_domains(internal):
     result = dns_wizard.dns_wizard("a;b", db=Db(), _=None)
     assert result["dkim_command"] == ""
     assert not any(re.search("docker exec", r["value"]) for r in result["records"])
+
+
+@pytest.mark.parametrize("stream", [1, 2])
+def test_key_that_could_not_be_stored_is_an_error(internal, stream):
+    output = list(KEYGEN)
+    output[stream] += "\ncannot save privkey to /x: Permission denied"
+    docker = v17(internal("v18.1.3"), rspamadm=tuple(output))
+    with pytest.raises(DkimError, match="cannot save privkey"):
+        service.generate("example.com")
+    assert not any(c.startswith("ln ") for c in docker.executed())
